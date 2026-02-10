@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sheger Library Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0d2137 50%, #1a365d 100%);
+    }
+    
+    .card-gradient {
+      background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      backdrop-filter: blur(10px);
+    }
+    
+    .gold-accent {
+      color: #d4af37;
+    }
+    
+    .gold-bg {
+      background: linear-gradient(135deg, #d4af37 0%, #b8962e 100%);
+    }
+    
+    .nav-item {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover {
+      transform: translateY(-2px);
+    }
+    
+    .nav-item.active {
+      background: rgba(212, 175, 55, 0.2);
+      border-bottom: 3px solid #d4af37;
+    }
+    
+    .book-card {
+      transition: all 0.3s ease;
+    }
+    
+    .book-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    .slide-in {
+      animation: slideIn 0.5s ease forwards;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .stat-card {
+      transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+      transform: scale(1.05);
+    }
+    
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    
+    .qr-pattern {
+      background-image: 
+        linear-gradient(45deg, #000 25%, transparent 25%),
+        linear-gradient(-45deg, #000 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #000 75%),
+        linear-gradient(-45deg, transparent 75%, #000 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0px;
+    }
+    
+    .toast {
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    }
+    
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-20px); }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full gradient-bg text-white">
+  <div id="app" class="h-full flex flex-col overflow-auto"><!-- Navigation -->
+   <nav class="bg-black/30 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4">
+     <div class="flex items-center justify-between h-16"><!-- Logo -->
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 gold-bg rounded-lg flex items-center justify-center font-bold text-black text-lg">
+        📚
+       </div>
+       <div>
+        <h1 id="nav-title" class="font-bold text-lg gold-accent">Sheger Library</h1>
+        <p class="text-xs text-gray-400">Digital Knowledge Hub</p>
+       </div>
+      </div><!-- Desktop Navigation -->
+      <div class="hidden md:flex items-center gap-1"><button onclick="navigateTo('home')" class="nav-item px-4 py-2 rounded-t-lg text-sm font-medium" data-page="home"> 🏠 Home </button> <button onclick="navigateTo('catalog')" class="nav-item px-4 py-2 rounded-t-lg text-sm font-medium" data-page="catalog"> 📖 Catalog </button> <button onclick="navigateTo('thesis')" class="nav-item px-4 py-2 rounded-t-lg text-sm font-medium" data-page="thesis"> 🎓 Thesis </button> <button onclick="navigateTo('borrowing')" class="nav-item px-4 py-2 rounded-t-lg text-sm font-medium" data-page="borrowing"> 📋 My Books </button> <button onclick="navigateTo('eresources')" class="nav-item px-4 py-2 rounded-t-lg text-sm font-medium" data-page="eresources"> 🌐 E-Resources </button> <button onclick="navigateTo('analytics')" class="nav-item px-4 py-2 rounded-t-lg text-sm font-medium" data-page="analytics"> 📊 Analytics </button>
+      </div><!-- User Profile -->
+      <div class="flex items-center gap-3"><button onclick="navigateTo('profile')" class="flex items-center gap-2 bg-white/10 px-3 py-2 rounded-full hover:bg-white/20 transition">
+        <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-sm font-bold">
+         ST
+        </div><span class="hidden sm:block text-sm">Student</span> </button>
+      </div>
+     </div><!-- Mobile Navigation -->
+     <div class="md:hidden flex overflow-x-auto scrollbar-hide pb-2 gap-1"><button onclick="navigateTo('home')" class="nav-item px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" data-page="home">🏠 Home</button> <button onclick="navigateTo('catalog')" class="nav-item px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" data-page="catalog">📖 Catalog</button> <button onclick="navigateTo('thesis')" class="nav-item px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" data-page="thesis">🎓 Thesis</button> <button onclick="navigateTo('borrowing')" class="nav-item px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" data-page="borrowing">📋 Books</button> <button onclick="navigateTo('eresources')" class="nav-item px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" data-page="eresources">🌐 E-Resources</button> <button onclick="navigateTo('analytics')" class="nav-item px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap" data-page="analytics">📊 Analytics</button>
+     </div>
+    </div>
+   </nav><!-- Toast Container -->
+   <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2"></div><!-- Main Content -->
+   <main class="flex-1 overflow-auto"><!-- Home Page -->
+    <div id="page-home" class="page-content"><!-- Hero Section -->
+     <section class="relative py-16 px-4 overflow-hidden">
+      <div class="absolute inset-0 opacity-10">
+       <div class="absolute top-10 left-10 w-64 h-64 bg-yellow-500 rounded-full blur-3xl"></div>
+       <div class="absolute bottom-10 right-10 w-96 h-96 bg-blue-500 rounded-full blur-3xl"></div>
+      </div>
+      <div class="max-w-6xl mx-auto relative">
+       <div class="text-center mb-12 slide-in">
+        <h1 id="hero-title" class="text-4xl md:text-6xl font-extrabold mb-4"><span class="gold-accent">Sheger Institute</span><br><span class="text-white">Library Management System</span></h1>
+        <p id="hero-subtitle" class="text-xl text-gray-300 max-w-2xl mx-auto">Your gateway to knowledge, research, and academic excellence</p>
+       </div><!-- Quick Stats -->
+       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+        <div class="stat-card card-gradient rounded-2xl p-6 text-center border border-white/10">
+         <div class="text-3xl mb-2">
+          📚
+         </div>
+         <div class="text-3xl font-bold gold-accent">
+          50,000+
+         </div>
+         <div class="text-sm text-gray-400">
+          Books
+         </div>
+        </div>
+        <div class="stat-card card-gradient rounded-2xl p-6 text-center border border-white/10">
+         <div class="text-3xl mb-2">
+          🎓
+         </div>
+         <div class="text-3xl font-bold gold-accent">
+          5,000+
+         </div>
+         <div class="text-sm text-gray-400">
+          Thesis Papers
+         </div>
+        </div>
+        <div class="stat-card card-gradient rounded-2xl p-6 text-center border border-white/10">
+         <div class="text-3xl mb-2">
+          🌐
+         </div>
+         <div class="text-3xl font-bold gold-accent">
+          100+
+         </div>
+         <div class="text-sm text-gray-400">
+          E-Databases
+         </div>
+        </div>
+        <div class="stat-card card-gradient rounded-2xl p-6 text-center border border-white/10">
+         <div class="text-3xl mb-2">
+          👥
+         </div>
+         <div class="text-3xl font-bold gold-accent">
+          15,000+
+         </div>
+         <div class="text-sm text-gray-400">
+          Active Users
+         </div>
+        </div>
+       </div><!-- Quick Actions -->
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-6"><button onclick="navigateTo('catalog')" class="book-card card-gradient rounded-2xl p-8 text-left border border-white/10 group">
+         <div class="w-14 h-14 gold-bg rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+          🔍
+         </div><h3 class="text-xl font-bold mb-2">Search Catalog</h3><p class="text-gray-400 text-sm">Browse our extensive collection of books, journals, and research materials</p></button> <button onclick="navigateTo('thesis')" class="book-card card-gradient rounded-2xl p-8 text-left border border-white/10 group">
+         <div class="w-14 h-14 gold-bg rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+          📄
+         </div><h3 class="text-xl font-bold mb-2">Thesis Repository</h3><p class="text-gray-400 text-sm">Access digital thesis and dissertation archives from all departments</p></button> <button onclick="navigateTo('borrowing')" class="book-card card-gradient rounded-2xl p-8 text-left border border-white/10 group">
+         <div class="w-14 h-14 gold-bg rounded-xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition">
+          📖
+         </div><h3 class="text-xl font-bold mb-2">My Borrowings</h3><p class="text-gray-400 text-sm">Manage your borrowed books, renewals, and reading history</p></button>
+       </div>
+      </div>
+     </section><!-- Features Section -->
+     <section class="py-16 px-4 bg-black/20">
+      <div class="max-w-6xl mx-auto">
+       <h2 class="text-3xl font-bold text-center mb-12"><span class="gold-accent">System Features</span></h2>
+       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card-gradient rounded-xl p-6 border border-white/10">
+         <div class="text-4xl mb-4">
+          🔐
+         </div>
+         <h3 class="font-bold text-lg mb-2">QR Student ID</h3>
+         <p class="text-sm text-gray-400">Digital ID with QR code for quick library access and borrowing</p>
+        </div>
+        <div class="card-gradient rounded-xl p-6 border border-white/10">
+         <div class="text-4xl mb-4">
+          📱
+         </div>
+         <h3 class="font-bold text-lg mb-2">Mobile Access</h3>
+         <p class="text-sm text-gray-400">Access the library system from any device, anywhere</p>
+        </div>
+        <div class="card-gradient rounded-xl p-6 border border-white/10">
+         <div class="text-4xl mb-4">
+          🔔
+         </div>
+         <h3 class="font-bold text-lg mb-2">Smart Notifications</h3>
+         <p class="text-sm text-gray-400">Get alerts for due dates, new arrivals, and reservations</p>
+        </div>
+        <div class="card-gradient rounded-xl p-6 border border-white/10">
+         <div class="text-4xl mb-4">
+          📊
+         </div>
+         <h3 class="font-bold text-lg mb-2">Analytics Dashboard</h3>
+         <p class="text-sm text-gray-400">Track reading habits and library usage statistics</p>
+        </div>
+        <div class="card-gradient rounded-xl p-6 border border-white/10">
+         <div class="text-4xl mb-4">
+          🌐
+         </div>
+         <h3 class="font-bold text-lg mb-2">E-Resources Portal</h3>
+         <p class="text-sm text-gray-400">Access journals, databases, and online learning platforms</p>
+        </div>
+        <div class="card-gradient rounded-xl p-6 border border-white/10">
+         <div class="text-4xl mb-4">
+          💾
+         </div>
+         <h3 class="font-bold text-lg mb-2">Cloud Sync</h3>
+         <p class="text-sm text-gray-400">Your data syncs across all devices automatically</p>
+        </div>
+       </div>
+      </div>
+     </section><!-- Library Hours -->
+     <section class="py-16 px-4">
+      <div class="max-w-4xl mx-auto">
+       <div class="card-gradient rounded-2xl p-8 border border-white/10 text-center">
+        <h2 class="text-2xl font-bold mb-6 gold-accent">📅 Library Hours</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+         <div>
+          <h3 class="font-bold mb-2">Monday - Friday</h3>
+          <p id="weekday-hours" class="text-gray-300">8:00 AM - 10:00 PM</p>
+         </div>
+         <div>
+          <h3 class="font-bold mb-2">Saturday</h3>
+          <p class="text-gray-300">9:00 AM - 6:00 PM</p>
+         </div>
+         <div>
+          <h3 class="font-bold mb-2">Sunday</h3>
+          <p class="text-gray-300">Closed</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section>
+    </div><!-- Catalog Page -->
+    <div id="page-catalog" class="page-content hidden">
+     <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="mb-8">
+       <h1 class="text-3xl font-bold mb-2">📖 Book Catalog</h1>
+       <p class="text-gray-400">Search and browse our collection of 50,000+ books</p>
+      </div><!-- Search & Filters -->
+      <div class="card-gradient rounded-2xl p-6 border border-white/10 mb-8">
+       <div class="flex flex-col md:flex-row gap-4">
+        <div class="flex-1"><input type="text" id="catalog-search" placeholder="Search by title, author, ISBN..." class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-500" oninput="filterCatalog()">
+        </div><select id="catalog-category" class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-yellow-500" onchange="filterCatalog()"> <option value="">All Categories</option> <option value="computer-science">Computer Science</option> <option value="engineering">Engineering</option> <option value="business">Business</option> <option value="science">Natural Sciences</option> <option value="humanities">Humanities</option> <option value="medicine">Medicine &amp; Health</option> </select> <select id="catalog-availability" class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-yellow-500" onchange="filterCatalog()"> <option value="">All Status</option> <option value="available">Available</option> <option value="borrowed">Borrowed</option> </select>
+       </div>
+      </div><!-- Results Count -->
+      <div class="flex items-center justify-between mb-6">
+       <p id="catalog-count" class="text-gray-400">Showing 12 of 50,000 books</p>
+       <div class="flex gap-2"><button class="px-3 py-1 bg-white/10 rounded-lg text-sm hover:bg-white/20">Grid</button> <button class="px-3 py-1 bg-white/5 rounded-lg text-sm hover:bg-white/10">List</button>
+       </div>
+      </div><!-- Book Grid -->
+      <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"><!-- Books will be rendered here -->
+      </div>
+     </div>
+    </div><!-- Thesis Page -->
+    <div id="page-thesis" class="page-content hidden">
+     <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="mb-8">
+       <h1 class="text-3xl font-bold mb-2">🎓 Thesis Repository</h1>
+       <p class="text-gray-400">Access 5,000+ thesis papers and dissertations</p>
+      </div><!-- Search -->
+      <div class="card-gradient rounded-2xl p-6 border border-white/10 mb-8">
+       <div class="flex flex-col md:flex-row gap-4">
+        <div class="flex-1"><input type="text" id="thesis-search" placeholder="Search thesis by title, author, keyword..." class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-yellow-500" oninput="filterThesis()">
+        </div><select id="thesis-department" class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-yellow-500" onchange="filterThesis()"> <option value="">All Departments</option> <option value="cs">Computer Science</option> <option value="ee">Electrical Engineering</option> <option value="me">Mechanical Engineering</option> <option value="ce">Civil Engineering</option> <option value="ba">Business Administration</option> </select> <select id="thesis-year" class="bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-yellow-500" onchange="filterThesis()"> <option value="">All Years</option> <option value="2024">2024</option> <option value="2023">2023</option> <option value="2022">2022</option> <option value="2021">2021</option> <option value="2020">2020</option> </select>
+       </div>
+      </div><!-- Thesis List -->
+      <div id="thesis-list" class="space-y-4"><!-- Thesis items will be rendered here -->
+      </div>
+     </div>
+    </div><!-- Borrowing Page -->
+    <div id="page-borrowing" class="page-content hidden">
+     <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="mb-8">
+       <h1 class="text-3xl font-bold mb-2">📋 My Books</h1>
+       <p class="text-gray-400">Manage your borrowed books and reading history</p>
+      </div><!-- Borrowing Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div id="stat-borrowed" class="text-2xl font-bold gold-accent">
+         0
+        </div>
+        <div class="text-sm text-gray-400">
+         Currently Borrowed
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div id="stat-overdue" class="text-2xl font-bold text-red-400">
+         0
+        </div>
+        <div class="text-sm text-gray-400">
+         Overdue
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div id="stat-returned" class="text-2xl font-bold text-green-400">
+         0
+        </div>
+        <div class="text-sm text-gray-400">
+         Returned
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div id="stat-limit" class="text-2xl font-bold text-blue-400">
+         5
+        </div>
+        <div class="text-sm text-gray-400">
+         Borrow Limit
+        </div>
+       </div>
+      </div><!-- Tabs -->
+      <div class="flex gap-2 mb-6 overflow-x-auto scrollbar-hide"><button onclick="showBorrowingTab('current')" class="borrow-tab px-4 py-2 rounded-lg text-sm font-medium bg-yellow-500/20 text-yellow-400" data-tab="current"> 📚 Current (0) </button> <button onclick="showBorrowingTab('history')" class="borrow-tab px-4 py-2 rounded-lg text-sm font-medium bg-white/10" data-tab="history"> 📜 History (0) </button> <button onclick="showBorrowingTab('reserved')" class="borrow-tab px-4 py-2 rounded-lg text-sm font-medium bg-white/10" data-tab="reserved"> 🔖 Reserved (0) </button>
+      </div><!-- Current Borrowed Books -->
+      <div id="borrowing-current" class="borrowing-content">
+       <div id="current-books-list" class="space-y-4">
+        <div class="card-gradient rounded-xl p-8 border border-white/10 text-center">
+         <div class="text-4xl mb-4">
+          📚
+         </div>
+         <p class="text-gray-400">No books currently borrowed</p><button onclick="navigateTo('catalog')" class="mt-4 gold-bg text-black px-6 py-2 rounded-lg font-medium hover:opacity-90"> Browse Catalog </button>
+        </div>
+       </div>
+      </div><!-- Borrowing History -->
+      <div id="borrowing-history" class="borrowing-content hidden">
+       <div id="history-books-list" class="space-y-4">
+        <div class="card-gradient rounded-xl p-8 border border-white/10 text-center">
+         <div class="text-4xl mb-4">
+          📜
+         </div>
+         <p class="text-gray-400">No borrowing history yet</p>
+        </div>
+       </div>
+      </div><!-- Reserved Books -->
+      <div id="borrowing-reserved" class="borrowing-content hidden">
+       <div class="card-gradient rounded-xl p-8 border border-white/10 text-center">
+        <div class="text-4xl mb-4">
+         🔖
+        </div>
+        <p class="text-gray-400">No reserved books</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- E-Resources Page -->
+    <div id="page-eresources" class="page-content hidden">
+     <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="mb-8">
+       <h1 class="text-3xl font-bold mb-2">🌐 E-Resources Portal</h1>
+       <p class="text-gray-400">Access digital journals, databases, and learning platforms</p>
+      </div><!-- Resource Categories -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+       <div class="book-card card-gradient rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center text-2xl">
+          📰
+         </div>
+         <div>
+          <h3 class="font-bold">Academic Journals</h3>
+          <p class="text-sm text-gray-400">50+ databases</p>
+         </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> IEEE Xplore</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> ScienceDirect</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> SpringerLink</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> JSTOR</li>
+        </ul><button class="mt-4 w-full bg-blue-500/20 text-blue-400 py-2 rounded-lg hover:bg-blue-500/30 transition"> Access Journals → </button>
+       </div>
+       <div class="book-card card-gradient rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center text-2xl">
+          🎬
+         </div>
+         <div>
+          <h3 class="font-bold">Video Libraries</h3>
+          <p class="text-sm text-gray-400">10,000+ videos</p>
+         </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> LinkedIn Learning</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Coursera</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Khan Academy</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> MIT OpenCourseWare</li>
+        </ul><button class="mt-4 w-full bg-purple-500/20 text-purple-400 py-2 rounded-lg hover:bg-purple-500/30 transition"> Watch Videos → </button>
+       </div>
+       <div class="book-card card-gradient rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center text-2xl">
+          📱
+         </div>
+         <div>
+          <h3 class="font-bold">E-Books</h3>
+          <p class="text-sm text-gray-400">25,000+ titles</p>
+         </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> O'Reilly Safari</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> ProQuest Ebook</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> EBSCO eBooks</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Cambridge Core</li>
+        </ul><button class="mt-4 w-full bg-green-500/20 text-green-400 py-2 rounded-lg hover:bg-green-500/30 transition"> Browse E-Books → </button>
+       </div>
+       <div class="book-card card-gradient rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-12 h-12 bg-orange-500/20 rounded-xl flex items-center justify-center text-2xl">
+          🗄️
+         </div>
+         <div>
+          <h3 class="font-bold">Research Databases</h3>
+          <p class="text-sm text-gray-400">30+ databases</p>
+         </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Web of Science</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Scopus</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> PubMed</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Google Scholar</li>
+        </ul><button class="mt-4 w-full bg-orange-500/20 text-orange-400 py-2 rounded-lg hover:bg-orange-500/30 transition"> Search Databases → </button>
+       </div>
+       <div class="book-card card-gradient rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center text-2xl">
+          🎧
+         </div>
+         <div>
+          <h3 class="font-bold">Audio Resources</h3>
+          <p class="text-sm text-gray-400">5,000+ audiobooks</p>
+         </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Audible Academic</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> OverDrive</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Librivox</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Podcast Archives</li>
+        </ul><button class="mt-4 w-full bg-red-500/20 text-red-400 py-2 rounded-lg hover:bg-red-500/30 transition"> Listen Now → </button>
+       </div>
+       <div class="book-card card-gradient rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center gap-4 mb-4">
+         <div class="w-12 h-12 bg-yellow-500/20 rounded-xl flex items-center justify-center text-2xl">
+          🧪
+         </div>
+         <div>
+          <h3 class="font-bold">Lab Simulations</h3>
+          <p class="text-sm text-gray-400">200+ simulations</p>
+         </div>
+        </div>
+        <ul class="space-y-2 text-sm">
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> PhET Simulations</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Labster</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> ChemCollective</li>
+         <li class="flex items-center gap-2"><span class="text-green-400">●</span> Circuit Lab</li>
+        </ul><button class="mt-4 w-full bg-yellow-500/20 text-yellow-400 py-2 rounded-lg hover:bg-yellow-500/30 transition"> Start Lab → </button>
+       </div>
+      </div><!-- Quick Access -->
+      <div class="card-gradient rounded-2xl p-6 border border-white/10">
+       <h3 class="font-bold text-lg mb-4 gold-accent">🔥 Most Popular Resources</h3>
+       <div class="grid grid-cols-2 md:grid-cols-4 gap-4"><button class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition text-left">
+         <div class="text-2xl mb-2">
+          📊
+         </div>
+         <div class="font-medium text-sm">
+          IEEE Xplore
+         </div>
+         <div class="text-xs text-gray-400">
+          Engineering
+         </div></button> <button class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition text-left">
+         <div class="text-2xl mb-2">
+          🔬
+         </div>
+         <div class="font-medium text-sm">
+          PubMed
+         </div>
+         <div class="text-xs text-gray-400">
+          Medical
+         </div></button> <button class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition text-left">
+         <div class="text-2xl mb-2">
+          💼
+         </div>
+         <div class="font-medium text-sm">
+          JSTOR
+         </div>
+         <div class="text-xs text-gray-400">
+          Business
+         </div></button> <button class="bg-white/5 p-4 rounded-xl hover:bg-white/10 transition text-left">
+         <div class="text-2xl mb-2">
+          🎓
+         </div>
+         <div class="font-medium text-sm">
+          Coursera
+         </div>
+         <div class="text-xs text-gray-400">
+          Learning
+         </div></button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Analytics Page -->
+    <div id="page-analytics" class="page-content hidden">
+     <div class="max-w-7xl mx-auto px-4 py-8">
+      <div class="mb-8">
+       <h1 class="text-3xl font-bold mb-2">📊 Analytics Dashboard</h1>
+       <p class="text-gray-400">Library usage statistics and insights</p>
+      </div><!-- Overview Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+       <div class="card-gradient rounded-xl p-6 border border-white/10">
+        <div class="text-sm text-gray-400 mb-1">
+         Total Visits Today
+        </div>
+        <div class="text-3xl font-bold gold-accent">
+         1,247
+        </div>
+        <div class="text-xs text-green-400 mt-1">
+         ↑ 12% from yesterday
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-6 border border-white/10">
+        <div class="text-sm text-gray-400 mb-1">
+         Books Borrowed
+        </div>
+        <div class="text-3xl font-bold gold-accent">
+         89
+        </div>
+        <div class="text-xs text-green-400 mt-1">
+         ↑ 5% from yesterday
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-6 border border-white/10">
+        <div class="text-sm text-gray-400 mb-1">
+         Active Users
+        </div>
+        <div class="text-3xl font-bold gold-accent">
+         456
+        </div>
+        <div class="text-xs text-gray-400 mt-1">
+         Online now
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-6 border border-white/10">
+        <div class="text-sm text-gray-400 mb-1">
+         Thesis Downloads
+        </div>
+        <div class="text-3xl font-bold gold-accent">
+         234
+        </div>
+        <div class="text-xs text-green-400 mt-1">
+         ↑ 18% this week
+        </div>
+       </div>
+      </div><!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8"><!-- Borrowing Trends -->
+       <div class="card-gradient rounded-2xl p-6 border border-white/10">
+        <h3 class="font-bold mb-4">📈 Weekly Borrowing Trends</h3>
+        <div class="flex items-end gap-2 h-48">
+         <div class="flex-1 flex flex-col items-center">
+          <div class="w-full bg-yellow-500/60 rounded-t" style="height: 60%"></div><span class="text-xs mt-2">Mon</span>
+         </div>
+         <div class="flex-1 flex flex-col items-center">
+          <div class="w-full bg-yellow-500/70 rounded-t" style="height: 75%"></div><span class="text-xs mt-2">Tue</span>
+         </div>
+         <div class="flex-1 flex flex-col items-center">
+          <div class="w-full bg-yellow-500/80 rounded-t" style="height: 85%"></div><span class="text-xs mt-2">Wed</span>
+         </div>
+         <div class="flex-1 flex flex-col items-center">
+          <div class="w-full bg-yellow-500/90 rounded-t" style="height: 90%"></div><span class="text-xs mt-2">Thu</span>
+         </div>
+         <div class="flex-1 flex flex-col items-center">
+          <div class="w-full gold-bg rounded-t" style="height: 100%"></div><span class="text-xs mt-2">Fri</span>
+         </div>
+         <div class="flex-1 flex flex-col items-center">
+          <div class="w-full bg-yellow-500/50 rounded-t" style="height: 45%"></div><span class="text-xs mt-2">Sat</span>
+         </div>
+         <div class="flex-1 flex flex-col items-center">
+          <div class="w-full bg-yellow-500/30 rounded-t" style="height: 20%"></div><span class="text-xs mt-2">Sun</span>
+         </div>
+        </div>
+       </div><!-- Category Distribution -->
+       <div class="card-gradient rounded-2xl p-6 border border-white/10">
+        <h3 class="font-bold mb-4">📚 Popular Categories</h3>
+        <div class="space-y-4">
+         <div>
+          <div class="flex justify-between text-sm mb-1"><span>Computer Science</span> <span class="gold-accent">35%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+           <div class="h-full gold-bg rounded-full" style="width: 35%"></div>
+          </div>
+         </div>
+         <div>
+          <div class="flex justify-between text-sm mb-1"><span>Engineering</span> <span class="text-blue-400">28%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+           <div class="h-full bg-blue-500 rounded-full" style="width: 28%"></div>
+          </div>
+         </div>
+         <div>
+          <div class="flex justify-between text-sm mb-1"><span>Business</span> <span class="text-green-400">18%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+           <div class="h-full bg-green-500 rounded-full" style="width: 18%"></div>
+          </div>
+         </div>
+         <div>
+          <div class="flex justify-between text-sm mb-1"><span>Sciences</span> <span class="text-purple-400">12%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+           <div class="h-full bg-purple-500 rounded-full" style="width: 12%"></div>
+          </div>
+         </div>
+         <div>
+          <div class="flex justify-between text-sm mb-1"><span>Others</span> <span class="text-gray-400">7%</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+           <div class="h-full bg-gray-500 rounded-full" style="width: 7%"></div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Top Borrowed Books -->
+      <div class="card-gradient rounded-2xl p-6 border border-white/10">
+       <h3 class="font-bold mb-4">🏆 Top Borrowed Books This Month</h3>
+       <div class="overflow-x-auto">
+        <table class="w-full">
+         <thead>
+          <tr class="text-left text-gray-400 text-sm border-b border-white/10">
+           <th class="pb-3 pr-4">#</th>
+           <th class="pb-3 pr-4">Title</th>
+           <th class="pb-3 pr-4">Author</th>
+           <th class="pb-3 pr-4">Category</th>
+           <th class="pb-3">Borrows</th>
+          </tr>
+         </thead>
+         <tbody>
+          <tr class="border-b border-white/5">
+           <td class="py-3 pr-4 gold-accent font-bold">1</td>
+           <td class="py-3 pr-4">Clean Code</td>
+           <td class="py-3 pr-4 text-gray-400">Robert C. Martin</td>
+           <td class="py-3 pr-4"><span class="bg-blue-500/20 text-blue-400 text-xs px-2 py-1 rounded">CS</span></td>
+           <td class="py-3 font-bold">156</td>
+          </tr>
+          <tr class="border-b border-white/5">
+           <td class="py-3 pr-4 gold-accent font-bold">2</td>
+           <td class="py-3 pr-4">Introduction to Algorithms</td>
+           <td class="py-3 pr-4 text-gray-400">Thomas H. Cormen</td>
+           <td class="py-3 pr-4"><span class="bg-blue-500/20 text-blue-400 text-xs px-2 py-1 rounded">CS</span></td>
+           <td class="py-3 font-bold">142</td>
+          </tr>
+          <tr class="border-b border-white/5">
+           <td class="py-3 pr-4 gold-accent font-bold">3</td>
+           <td class="py-3 pr-4">Engineering Mechanics</td>
+           <td class="py-3 pr-4 text-gray-400">R.C. Hibbeler</td>
+           <td class="py-3 pr-4"><span class="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded">Eng</span></td>
+           <td class="py-3 font-bold">128</td>
+          </tr>
+          <tr class="border-b border-white/5">
+           <td class="py-3 pr-4 gold-accent font-bold">4</td>
+           <td class="py-3 pr-4">Database Systems</td>
+           <td class="py-3 pr-4 text-gray-400">Abraham Silberschatz</td>
+           <td class="py-3 pr-4"><span class="bg-blue-500/20 text-blue-400 text-xs px-2 py-1 rounded">CS</span></td>
+           <td class="py-3 font-bold">115</td>
+          </tr>
+          <tr>
+           <td class="py-3 pr-4 gold-accent font-bold">5</td>
+           <td class="py-3 pr-4">Principles of Marketing</td>
+           <td class="py-3 pr-4 text-gray-400">Philip Kotler</td>
+           <td class="py-3 pr-4"><span class="bg-purple-500/20 text-purple-400 text-xs px-2 py-1 rounded">Biz</span></td>
+           <td class="py-3 font-bold">98</td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </div>
+    </div><!-- Profile Page -->
+    <div id="page-profile" class="page-content hidden">
+     <div class="max-w-4xl mx-auto px-4 py-8">
+      <div class="mb-8">
+       <h1 class="text-3xl font-bold mb-2">👤 My Profile</h1>
+       <p class="text-gray-400">Manage your library account and digital ID</p>
+      </div><!-- Profile Card -->
+      <div class="card-gradient rounded-2xl p-8 border border-white/10 mb-8">
+       <div class="flex flex-col md:flex-row gap-8 items-center"><!-- Avatar & QR -->
+        <div class="text-center">
+         <div class="w-32 h-32 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center text-5xl font-bold mb-4 mx-auto">
+          ST
+         </div><!-- QR Code Simulation -->
+         <div class="w-32 h-32 bg-white p-2 rounded-lg mx-auto">
+          <div class="w-full h-full qr-pattern opacity-80"></div>
+         </div>
+         <p class="text-xs text-gray-400 mt-2">Scan for quick check-in</p>
+        </div><!-- Profile Info -->
+        <div class="flex-1 text-center md:text-left">
+         <h2 class="text-2xl font-bold mb-1">Student User</h2>
+         <p class="text-gray-400 mb-4">ID: STU-2024-001234</p>
+         <div class="grid grid-cols-2 gap-4 mb-6">
+          <div>
+           <p class="text-sm text-gray-400">Department</p>
+           <p class="font-medium">Computer Science</p>
+          </div>
+          <div>
+           <p class="text-sm text-gray-400">Year</p>
+           <p class="font-medium">3rd Year</p>
+          </div>
+          <div>
+           <p class="text-sm text-gray-400">Email</p>
+           <p class="font-medium text-sm">student@sheger.edu.et</p>
+          </div>
+          <div>
+           <p class="text-sm text-gray-400">Member Since</p>
+           <p class="font-medium">Sep 2022</p>
+          </div>
+         </div>
+         <div class="flex flex-wrap gap-2"><span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm">✓ Active Member</span> <span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-sm">📚 5 Book Limit</span> <span class="bg-yellow-500/20 text-yellow-400 px-3 py-1 rounded-full text-sm">⭐ Good Standing</span>
+         </div>
+        </div>
+       </div>
+      </div><!-- Quick Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div class="text-2xl font-bold gold-accent" id="profile-total-borrowed">
+         0
+        </div>
+        <div class="text-sm text-gray-400">
+         Total Borrowed
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div class="text-2xl font-bold text-green-400" id="profile-on-time">
+         0
+        </div>
+        <div class="text-sm text-gray-400">
+         Returned On Time
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div class="text-2xl font-bold text-blue-400">
+         12
+        </div>
+        <div class="text-sm text-gray-400">
+         Thesis Downloads
+        </div>
+       </div>
+       <div class="card-gradient rounded-xl p-4 border border-white/10 text-center">
+        <div class="text-2xl font-bold text-purple-400">
+         48
+        </div>
+        <div class="text-sm text-gray-400">
+         Library Visits
+        </div>
+       </div>
+      </div><!-- Digital ID Card -->
+      <div class="card-gradient rounded-2xl p-6 border border-white/10">
+       <h3 class="font-bold text-lg mb-4 gold-accent">🪪 Digital Library Card</h3>
+       <div class="bg-gradient-to-br from-blue-900 to-purple-900 rounded-xl p-6 max-w-md mx-auto">
+        <div class="flex justify-between items-start mb-4">
+         <div>
+          <p class="text-xs text-gray-400">SHEGER INSTITUTE</p>
+          <p class="font-bold">Library Card</p>
+         </div>
+         <div class="text-2xl">
+          📚
+         </div>
+        </div>
+        <div class="mb-4">
+         <p class="text-2xl font-bold tracking-wider">STU-2024-001234</p>
+        </div>
+        <div class="flex justify-between items-end">
+         <div>
+          <p class="text-xs text-gray-400">CARD HOLDER</p>
+          <p class="font-medium">Student User</p>
+         </div>
+         <div class="text-right">
+          <p class="text-xs text-gray-400">VALID UNTIL</p>
+          <p class="font-medium">Aug 2025</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-black/30 border-t border-white/10 py-6 px-4">
+    <div class="max-w-6xl mx-auto text-center">
+     <p class="text-gray-400 text-sm">© 2024 Sheger Institute of Technology and Science University Library</p>
+     <p class="text-gray-500 text-xs mt-1">Empowering Knowledge, Inspiring Excellence</p>
+    </div>
+   </footer>
+  </div><!-- Book Detail Modal -->
+  <div id="book-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+   <div class="card-gradient rounded-2xl max-w-lg w-full border border-white/20 max-h-[90%] overflow-auto">
+    <div class="p-6">
+     <div class="flex justify-between items-start mb-4">
+      <div id="modal-book-icon" class="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded-xl flex items-center justify-center text-3xl">
+       📖
+      </div><button onclick="closeBookModal()" class="text-gray-400 hover:text-white text-2xl">×</button>
+     </div>
+     <h2 id="modal-book-title" class="text-2xl font-bold mb-2">Book Title</h2>
+     <p id="modal-book-author" class="text-gray-400 mb-4">Author Name</p>
+     <div class="grid grid-cols-2 gap-4 mb-6">
+      <div>
+       <p class="text-sm text-gray-400">ISBN</p>
+       <p id="modal-book-isbn" class="font-medium">978-0-000-00000-0</p>
+      </div>
+      <div>
+       <p class="text-sm text-gray-400">Category</p>
+       <p id="modal-book-category" class="font-medium">Category</p>
+      </div>
+      <div>
+       <p class="text-sm text-gray-400">Published</p>
+       <p id="modal-book-year" class="font-medium">2024</p>
+      </div>
+      <div>
+       <p class="text-sm text-gray-400">Status</p>
+       <p id="modal-book-status" class="font-medium text-green-400">Available</p>
+      </div>
+     </div>
+     <p id="modal-book-description" class="text-gray-300 text-sm mb-6">Book description goes here...</p>
+     <div class="flex gap-3"><button id="modal-borrow-btn" onclick="borrowBook()" class="flex-1 gold-bg text-black py-3 rounded-xl font-bold hover:opacity-90 transition"> 📚 Borrow Book </button> <button onclick="closeBookModal()" class="px-6 py-3 bg-white/10 rounded-xl hover:bg-white/20 transition"> Close </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      institution_name: "Sheger Institute of Technology and Science",
+      welcome_message: "Your gateway to knowledge, research, and academic excellence",
+      library_hours: "Mon-Fri 8AM-10PM",
+      background_color: "#1e3a5f",
+      accent_color: "#d4af37",
+      text_color: "#ffffff",
+      card_color: "rgba(255,255,255,0.1)",
+      button_color: "#d4af37"
+    };
+    
+    // Application state
+    let currentPage = 'home';
+    let libraryData = [];
+    let currentModalBook = null;
+    let recordCount = 0;
+    
+    // Sample book data
+    const books = [
+      { id: 'b1', title: 'Clean Code', author: 'Robert C. Martin', isbn: '978-0-13-235088-4', category: 'computer-science', year: 2008, available: true, icon: '💻', description: 'A handbook of agile software craftsmanship that teaches programmers how to write clean, maintainable code.' },
+      { id: 'b2', title: 'Introduction to Algorithms', author: 'Thomas H. Cormen', isbn: '978-0-26-203384-8', category: 'computer-science', year: 2009, available: true, icon: '🧮', description: 'Comprehensive textbook covering a broad range of algorithms in depth.' },
+      { id: 'b3', title: 'Engineering Mechanics', author: 'R.C. Hibbeler', isbn: '978-0-13-291930-5', category: 'engineering', year: 2016, available: true, icon: '⚙️', description: 'Essential reference for statics and dynamics in engineering.' },
+      { id: 'b4', title: 'Database Systems', author: 'Abraham Silberschatz', isbn: '978-0-07-352332-3', category: 'computer-science', year: 2019, available: false, icon: '🗄️', description: 'Comprehensive introduction to database management systems.' },
+      { id: 'b5', title: 'Principles of Marketing', author: 'Philip Kotler', isbn: '978-0-13-449251-8', category: 'business', year: 2020, available: true, icon: '📊', description: 'The gold standard for marketing education worldwide.' },
+      { id: 'b6', title: 'Organic Chemistry', author: 'John McMurry', isbn: '978-1-30-508048-5', category: 'science', year: 2016, available: true, icon: '🧪', description: 'Clear presentation of organic chemistry concepts and reactions.' },
+      { id: 'b7', title: 'Physics for Scientists', author: 'Raymond Serway', isbn: '978-1-33-795367-1', category: 'science', year: 2018, available: true, icon: '⚛️', description: 'Comprehensive physics textbook with real-world applications.' },
+      { id: 'b8', title: 'Artificial Intelligence', author: 'Stuart Russell', isbn: '978-0-13-604259-4', category: 'computer-science', year: 2020, available: true, icon: '🤖', description: 'The definitive textbook on AI, covering modern approaches.' },
+      { id: 'b9', title: 'Digital Design', author: 'M. Morris Mano', isbn: '978-0-13-277420-8', category: 'engineering', year: 2017, available: false, icon: '🔌', description: 'Foundational text for digital logic and computer design.' },
+      { id: 'b10', title: 'Financial Management', author: 'Eugene Brigham', isbn: '978-1-30-563229-8', category: 'business', year: 2019, available: true, icon: '💰', description: 'Comprehensive coverage of financial management principles.' },
+      { id: 'b11', title: 'Human Anatomy', author: 'Elaine Marieb', isbn: '978-0-13-432076-3', category: 'medicine', year: 2021, available: true, icon: '🫀', description: 'Visual guide to human anatomy and physiology.' },
+      { id: 'b12', title: 'World History', author: 'William Duiker', isbn: '978-1-33-758318-6', category: 'humanities', year: 2018, available: true, icon: '🌍', description: 'Comprehensive survey of world civilizations.' }
+    ];
+    
+    // Sample thesis data
+    const theses = [
+      { id: 't1', title: 'Machine Learning Applications in Healthcare Diagnostics', author: 'Abebe Tadesse', department: 'cs', year: 2024, pages: 142, downloads: 89 },
+      { id: 't2', title: 'Sustainable Energy Solutions for Rural Ethiopia', author: 'Meron Hailu', department: 'ee', year: 2024, pages: 168, downloads: 67 },
+      { id: 't3', title: 'Smart Traffic Management System Using IoT', author: 'Dawit Mengistu', department: 'cs', year: 2023, pages: 124, downloads: 156 },
+      { id: 't4', title: 'Structural Analysis of Ethiopian Traditional Buildings', author: 'Sara Bekele', department: 'ce', year: 2023, pages: 189, downloads: 45 },
+      { id: 't5', title: 'E-Commerce Adoption in Ethiopian SMEs', author: 'Yonas Tesfaye', department: 'ba', year: 2024, pages: 156, downloads: 78 },
+      { id: 't6', title: 'Renewable Energy Grid Integration Challenges', author: 'Tigist Alemu', department: 'ee', year: 2023, pages: 134, downloads: 92 },
+      { id: 't7', title: 'Cloud Computing Security Framework', author: 'Henok Girma', department: 'cs', year: 2024, pages: 118, downloads: 123 },
+      { id: 't8', title: 'Urban Water Distribution Optimization', author: 'Bethel Solomon', department: 'ce', year: 2022, pages: 145, downloads: 56 }
+    ];
+    
+    // Data handler for SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        libraryData = data;
+        recordCount = data.length;
+        updateBorrowingUI();
+        updateProfileStats();
+      }
+    };
+    
+    // Initialize application
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            applyConfig(config);
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => window.elementSdk.setConfig({ background_color: value })
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => window.elementSdk.setConfig({ accent_color: value })
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => window.elementSdk.setConfig({ text_color: value })
+              },
+              {
+                get: () => config.card_color || defaultConfig.card_color,
+                set: (value) => window.elementSdk.setConfig({ card_color: value })
+              },
+              {
+                get: () => config.button_color || defaultConfig.button_color,
+                set: (value) => window.elementSdk.setConfig({ button_color: value })
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['institution_name', config.institution_name || defaultConfig.institution_name],
+            ['welcome_message', config.welcome_message || defaultConfig.welcome_message],
+            ['library_hours', config.library_hours || defaultConfig.library_hours]
+          ])
+        });
+      }
+      
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize data SDK');
+        }
+      }
+      
+      // Render initial content
+      renderCatalog();
+      renderThesis();
+      updateNavigation();
+    }
+    
+    // Apply configuration changes
+    function applyConfig(config) {
+      const institutionName = config.institution_name || defaultConfig.institution_name;
+      const welcomeMessage = config.welcome_message || defaultConfig.welcome_message;
+      const libraryHours = config.library_hours || defaultConfig.library_hours;
+      
+      // Update text content
+      const navTitle = document.getElementById('nav-title');
+      if (navTitle) navTitle.textContent = institutionName.split(' ')[0] + ' Library';
+      
+      const heroSubtitle = document.getElementById('hero-subtitle');
+      if (heroSubtitle) heroSubtitle.textContent = welcomeMessage;
+      
+      const weekdayHours = document.getElementById('weekday-hours');
+      if (weekdayHours) weekdayHours.textContent = libraryHours;
+    }
+    
+    // Navigation
+    function navigateTo(page) {
+      currentPage = page;
+      
+      // Hide all pages
+      document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+      
+      // Show selected page
+      const targetPage = document.getElementById(`page-${page}`);
+      if (targetPage) {
+        targetPage.classList.remove('hidden');
+      }
+      
+      // Update navigation
+      updateNavigation();
+      
+      // Scroll to top
+      document.querySelector('main').scrollTop = 0;
+    }
+    
+    function updateNavigation() {
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.page === currentPage) {
+          item.classList.add('active');
+        }
+      });
+    }
+    
+    // Catalog functions
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      if (!grid) return;
+      
+      grid.innerHTML = '';
+      
+      const searchTerm = document.getElementById('catalog-search')?.value.toLowerCase() || '';
+      const category = document.getElementById('catalog-category')?.value || '';
+      const availability = document.getElementById('catalog-availability')?.value || '';
+      
+      let filtered = books.filter(book => {
+        const matchesSearch = book.title.toLowerCase().includes(searchTerm) || 
+                             book.author.toLowerCase().includes(searchTerm) ||
+                             book.isbn.includes(searchTerm);
+        const matchesCategory = !category || book.category === category;
+        const matchesAvailability = !availability || 
+                                   (availability === 'available' && book.available) ||
+                                   (availability === 'borrowed' && !book.available);
+        return matchesSearch && matchesCategory && matchesAvailability;
+      });
+      
+      document.getElementById('catalog-count').textContent = `Showing ${filtered.length} of 50,000 books`;
+      
+      filtered.forEach(book => {
+        const card = document.createElement('div');
+        card.className = 'book-card card-gradient rounded-xl p-5 border border-white/10 cursor-pointer';
+        card.onclick = () => openBookModal(book);
+        
+        card.innerHTML = `
+          <div class="w-full h-32 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-lg flex items-center justify-center text-5xl mb-4">
+            ${book.icon}
+          </div>
+          <h3 class="font-bold text-sm mb-1 line-clamp-2">${book.title}</h3>
+          <p class="text-gray-400 text-xs mb-3">${book.author}</p>
+          <div class="flex items-center justify-between">
+            <span class="text-xs ${book.available ? 'text-green-400' : 'text-red-400'}">
+              ${book.available ? '● Available' : '● Borrowed'}
+            </span>
+            <span class="text-xs text-gray-500">${book.year}</span>
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+    
+    function filterCatalog() {
+      renderCatalog();
+    }
+    
+    // Thesis functions
+    function renderThesis() {
+      const list = document.getElementById('thesis-list');
+      if (!list) return;
+      
+      list.innerHTML = '';
+      
+      const searchTerm = document.getElementById('thesis-search')?.value.toLowerCase() || '';
+      const department = document.getElementById('thesis-department')?.value || '';
+      const year = document.getElementById('thesis-year')?.value || '';
+      
+      let filtered = theses.filter(thesis => {
+        const matchesSearch = thesis.title.toLowerCase().includes(searchTerm) || 
+                             thesis.author.toLowerCase().includes(searchTerm);
+        const matchesDept = !department || thesis.department === department;
+        const matchesYear = !year || thesis.year.toString() === year;
+        return matchesSearch && matchesDept && matchesYear;
+      });
+      
+      filtered.forEach(thesis => {
+        const item = document.createElement('div');
+        item.className = 'card-gradient rounded-xl p-5 border border-white/10';
+        
+        const deptNames = { cs: 'Computer Science', ee: 'Electrical Eng.', me: 'Mechanical Eng.', ce: 'Civil Eng.', ba: 'Business Admin.' };
+        
+        item.innerHTML = `
+          <div class="flex flex-col md:flex-row gap-4">
+            <div class="w-12 h-12 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
+              📄
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold mb-1">${thesis.title}</h3>
+              <p class="text-gray-400 text-sm mb-2">By ${thesis.author}</p>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="bg-blue-500/20 text-blue-400 px-2 py-1 rounded">${deptNames[thesis.department]}</span>
+                <span class="bg-white/10 px-2 py-1 rounded">${thesis.year}</span>
+                <span class="bg-white/10 px-2 py-1 rounded">${thesis.pages} pages</span>
+                <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded">⬇ ${thesis.downloads}</span>
+              </div>
+            </div>
+            <div class="flex md:flex-col gap-2">
+              <button class="bg-white/10 px-4 py-2 rounded-lg text-sm hover:bg-white/20 transition">
+                👁 Preview
+              </button>
+              <button class="gold-bg text-black px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition">
+                ⬇ Download
+              </button>
+            </div>
+          </div>
+        `;
+        
+        list.appendChild(item);
+      });
+    }
+    
+    function filterThesis() {
+      renderThesis();
+    }
+    
+    // Book modal functions
+    function openBookModal(book) {
+      currentModalBook = book;
+      
+      document.getElementById('modal-book-icon').textContent = book.icon;
+      document.getElementById('modal-book-title').textContent = book.title;
+      document.getElementById('modal-book-author').textContent = book.author;
+      document.getElementById('modal-book-isbn').textContent = book.isbn;
+      document.getElementById('modal-book-category').textContent = book.category.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+      document.getElementById('modal-book-year').textContent = book.year;
+      document.getElementById('modal-book-description').textContent = book.description;
+      
+      const statusEl = document.getElementById('modal-book-status');
+      const borrowBtn = document.getElementById('modal-borrow-btn');
+      
+      // Check if already borrowed
+      const alreadyBorrowed = libraryData.some(r => r.book_id === book.id && r.status === 'borrowed');
+      
+      if (!book.available) {
+        statusEl.textContent = 'Not Available';
+        statusEl.className = 'font-medium text-red-400';
+        borrowBtn.disabled = true;
+        borrowBtn.className = 'flex-1 bg-gray-500 text-gray-300 py-3 rounded-xl font-bold cursor-not-allowed';
+        borrowBtn.textContent = '📚 Not Available';
+      } else if (alreadyBorrowed) {
+        statusEl.textContent = 'Already Borrowed';
+        statusEl.className = 'font-medium text-yellow-400';
+        borrowBtn.disabled = true;
+        borrowBtn.className = 'flex-1 bg-gray-500 text-gray-300 py-3 rounded-xl font-bold cursor-not-allowed';
+        borrowBtn.textContent = '📚 Already Borrowed';
+      } else {
+        statusEl.textContent = 'Available';
+        statusEl.className = 'font-medium text-green-400';
+        borrowBtn.disabled = false;
+        borrowBtn.className = 'flex-1 gold-bg text-black py-3 rounded-xl font-bold hover:opacity-90 transition';
+        borrowBtn.textContent = '📚 Borrow Book';
+      }
+      
+      document.getElementById('book-modal').classList.remove('hidden');
+      document.getElementById('book-modal').classList.add('flex');
+    }
+    
+    function closeBookModal() {
+      document.getElementById('book-modal').classList.add('hidden');
+      document.getElementById('book-modal').classList.remove('flex');
+      currentModalBook = null;
+    }
+    
+    // Borrow book
+    async function borrowBook() {
+      if (!currentModalBook || !window.dataSdk) return;
+      
+      // Check limit
+      const currentBorrowed = libraryData.filter(r => r.status === 'borrowed').length;
+      if (currentBorrowed >= 5) {
+        showToast('You have reached your borrowing limit (5 books)', 'error');
+        return;
+      }
+      
+      // Check record limit
+      if (recordCount >= 999) {
+        showToast('Maximum records reached. Please contact library staff.', 'error');
+        return;
+      }
+      
+      const borrowBtn = document.getElementById('modal-borrow-btn');
+      borrowBtn.disabled = true;
+      borrowBtn.textContent = '⏳ Processing...';
+      
+      const now = new Date();
+      const dueDate = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000); // 14 days
+      
+      const borrowRecord = {
+        id: 'br-' + Date.now(),
+        type: 'borrow',
+        user_id: 'STU-2024-001234',
+        user_name: 'Student User',
+        book_id: currentModalBook.id,
+        book_title: currentModalBook.title,
+        action: 'borrow',
+        status: 'borrowed',
+        borrow_date: now.toISOString(),
+        due_date: dueDate.toISOString(),
+        return_date: '',
+        created_at: now.toISOString()
+      };
+      
+      const result = await window.dataSdk.create(borrowRecord);
+      
+      if (result.isOk) {
+        showToast(`Successfully borrowed "${currentModalBook.title}"`, 'success');
+        closeBookModal();
+        
+        // Update book availability in local data
+        const bookIndex = books.findIndex(b => b.id === currentModalBook.id);
+        if (bookIndex !== -1) {
+          books[bookIndex].available = false;
+        }
+        renderCatalog();
+      } else {
+        showToast('Failed to borrow book. Please try again.', 'error');
+        borrowBtn.disabled = false;
+        borrowBtn.textContent = '📚 Borrow Book';
+      }
+    }
+    
+    // Return book
+    async function returnBook(record) {
+      if (!window.dataSdk) return;
+      
+      const updatedRecord = {
+        ...record,
+        status: 'returned',
+        action: 'return',
+        return_date: new Date().toISOString()
+      };
+      
+      const result = await window.dataSdk.update(updatedRecord);
+      
+      if (result.isOk) {
+        showToast(`Successfully returned "${record.book_title}"`, 'success');
+        
+        // Update book availability
+        const bookIndex = books.findIndex(b => b.id === record.book_id);
+        if (bookIndex !== -1) {
+          books[bookIndex].available = true;
+        }
+        renderCatalog();
+      } else {
+        showToast('Failed to return book. Please try again.', 'error');
+      }
+    }
+    
+    // Renew book
+    async function renewBook(record) {
+      if (!window.dataSdk) return;
+      
+      const newDueDate = new Date(new Date(record.due_date).getTime() + 7 * 24 * 60 * 60 * 1000);
+      
+      const updatedRecord = {
+        ...record,
+        due_date: newDueDate.toISOString(),
+        action: 'renew'
+      };
+      
+      const result = await window.dataSdk.update(updatedRecord);
+      
+      if (result.isOk) {
+        showToast(`Successfully renewed "${record.book_title}"`, 'success');
+      } else {
+        showToast('Failed to renew book. Please try again.', 'error');
+      }
+    }
+    
+    // Update borrowing UI
+    function updateBorrowingUI() {
+      const borrowed = libraryData.filter(r => r.status === 'borrowed');
+      const returned = libraryData.filter(r => r.status === 'returned');
+      const overdue = borrowed.filter(r => new Date(r.due_date) < new Date());
+      
+      // Update stats
+      document.getElementById('stat-borrowed').textContent = borrowed.length;
+      document.getElementById('stat-overdue').textContent = overdue.length;
+      document.getElementById('stat-returned').textContent = returned.length;
+      
+      // Update tabs
+      document.querySelectorAll('.borrow-tab').forEach(tab => {
+        if (tab.dataset.tab === 'current') {
+          tab.textContent = `📚 Current (${borrowed.length})`;
+        } else if (tab.dataset.tab === 'history') {
+          tab.textContent = `📜 History (${returned.length})`;
+        }
+      });
+      
+      // Render current borrowed books
+      const currentList = document.getElementById('current-books-list');
+      if (currentList) {
+        if (borrowed.length === 0) {
+          currentList.innerHTML = `
+            <div class="card-gradient rounded-xl p-8 border border-white/10 text-center">
+              <div class="text-4xl mb-4">📚</div>
+              <p class="text-gray-400">No books currently borrowed</p>
+              <button onclick="navigateTo('catalog')" class="mt-4 gold-bg text-black px-6 py-2 rounded-lg font-medium hover:opacity-90">
+                Browse Catalog
+              </button>
+            </div>
+          `;
+        } else {
+          currentList.innerHTML = borrowed.map(record => {
+            const dueDate = new Date(record.due_date);
+            const isOverdue = dueDate < new Date();
+            const daysLeft = Math.ceil((dueDate - new Date()) / (1000 * 60 * 60 * 24));
+            
+            return `
+              <div class="card-gradient rounded-xl p-5 border ${isOverdue ? 'border-red-500/50' : 'border-white/10'}">
+                <div class="flex flex-col md:flex-row gap-4 items-start md:items-center">
+                  <div class="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
+                    📖
+                  </div>
+                  <div class="flex-1">
+                    <h3 class="font-bold">${record.book_title}</h3>
+                    <p class="text-gray-400 text-sm">Borrowed: ${new Date(record.borrow_date).toLocaleDateString()}</p>
+                    <p class="text-sm ${isOverdue ? 'text-red-400' : 'text-yellow-400'}">
+                      Due: ${dueDate.toLocaleDateString()} ${isOverdue ? '(Overdue!)' : `(${daysLeft} days left)`}
+                    </p>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick='renewBook(${JSON.stringify(record).replace(/'/g, "\\'")})' class="bg-blue-500/20 text-blue-400 px-4 py-2 rounded-lg text-sm hover:bg-blue-500/30 transition">
+                      🔄 Renew
+                    </button>
+                    <button onclick='returnBook(${JSON.stringify(record).replace(/'/g, "\\'")})' class="bg-green-500/20 text-green-400 px-4 py-2 rounded-lg text-sm hover:bg-green-500/30 transition">
+                      ✓ Return
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      
+      // Render history
+      const historyList = document.getElementById('history-books-list');
+      if (historyList) {
+        if (returned.length === 0) {
+          historyList.innerHTML = `
+            <div class="card-gradient rounded-xl p-8 border border-white/10 text-center">
+              <div class="text-4xl mb-4">📜</div>
+              <p class="text-gray-400">No borrowing history yet</p>
+            </div>
+          `;
+        } else {
+          historyList.innerHTML = returned.map(record => `
+            <div class="card-gradient rounded-xl p-5 border border-white/10">
+              <div class="flex flex-col md:flex-row gap-4 items-start md:items-center">
+                <div class="w-12 h-12 bg-gradient-to-br from-green-500/20 to-teal-500/20 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
+                  ✓
+                </div>
+                <div class="flex-1">
+                  <h3 class="font-bold">${record.book_title}</h3>
+                  <p class="text-gray-400 text-sm">Borrowed: ${new Date(record.borrow_date).toLocaleDateString()}</p>
+                  <p class="text-green-400 text-sm">Returned: ${new Date(record.return_date).toLocaleDateString()}</p>
+                </div>
+                <span class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm">Returned</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+    
+    // Update profile stats
+    function updateProfileStats() {
+      const borrowed = libraryData.filter(r => r.status === 'borrowed');
+      const returned = libraryData.filter(r => r.status === 'returned');
+      
+      const totalBorrowed = document.getElementById('profile-total-borrowed');
+      const onTime = document.getElementById('profile-on-time');
+      
+      if (totalBorrowed) totalBorrowed.textContent = libraryData.length;
+      if (onTime) onTime.textContent = returned.length;
+    }
+    
+    // Borrowing tabs
+    function showBorrowingTab(tab) {
+      document.querySelectorAll('.borrow-tab').forEach(t => {
+        t.classList.remove('bg-yellow-500/20', 'text-yellow-400');
+        t.classList.add('bg-white/10');
+        if (t.dataset.tab === tab) {
+          t.classList.add('bg-yellow-500/20', 'text-yellow-400');
+          t.classList.remove('bg-white/10');
+        }
+      });
+      
+      document.querySelectorAll('.borrowing-content').forEach(c => c.classList.add('hidden'));
+      const targetContent = document.getElementById(`borrowing-${tab}`);
+      if (targetContent) targetContent.classList.remove('hidden');
+    }
+    
+    // Toast notification
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const colors = {
+        success: 'bg-green-500',
+        error: 'bg-red-500',
+        info: 'bg-blue-500'
+      };
+      
+      toast.className = `toast ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2`;
+      toast.innerHTML = `
+        <span>${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
+        <span>${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+    
+    // Initialize on load
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cb41a67b2615458',t:'MTc3MDY0NzgyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
